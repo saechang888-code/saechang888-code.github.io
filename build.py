@@ -309,7 +309,7 @@ section{{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}}
 footer{{background:#16261f;color:rgba(246,239,224,.7);font-size:.88rem;padding-bottom:env(safe-area-inset-bottom,0px)}}
 footer .container{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:36px}}
 footer b{{font-family:var(--display);color:var(--cream);font-size:1.05rem}}
-footer a{{color:var(--gold2);text-decoration:none}}
+footer a{{color:var(--gold2);text-decoration:none}}footer .apps{{display:flex;flex-wrap:wrap;gap:6px 16px}}footer .apps a{{white-space:nowrap}}
 @media (max-width:860px){{
   .topbar .container{{height:auto;flex-wrap:wrap;gap:4px 16px;padding-block:10px 6px}}
   nav.menu{{margin-left:0;width:100%}}
@@ -442,7 +442,7 @@ footer a{{color:var(--gold2);text-decoration:none}}
     <a class="berith yt" href="https://www.youtube.com/@seamvision/videos" target="_blank" rel="noopener" aria-label="새암교회 유튜브 채널 비전센터 (새 창)"><span aria-hidden="true">▶</span><b>새암교회 유튜브</b><span>[새암교회]비전센터 · 새암교회 영상 모아 보기</span><span class="go">영상 보러 가기 →</span></a>
   </section>
 </main>
-<footer><div class="container"><span><b>독서주특기</b> · 이재선 목사 · 대한예수교장로회 새암교회</span><a href="{BLOG}" target="_blank" rel="noopener">blog.naver.com/saechang888 →</a></div></footer>'''
+<footer><div class="container"><span><b>독서주특기</b> · 이재선 목사 · 대한예수교장로회 새암교회</span><a href="{BLOG}" target="_blank" rel="noopener">blog.naver.com/saechang888 →</a><span class="apps"><a href="https://saechang888-code.github.io/nanum/" target="_blank" rel="noopener">나눔마켓</a><a href="https://claude.ai/artifact/3WmKWgQ32US3zPKJMbA2zW" target="_blank" rel="noopener">엄맛집</a><a href="https://claude.ai/artifact/QFhCAhgkE7TKPpDNuugHid" target="_blank" rel="noopener">세아기</a></span></div></footer>'''
 if not PREVIEW:
     page = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta name="description" content="이재선 목사의 서재 — 주제별 설교 예화, 설교와 성경연구, 독후감, 시와 팡세, 유튜브 어음성경">\n'
