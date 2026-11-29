@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>길안내 연결</title>
+<style>
+  :root { --bg:#faf8f3; --fg:#24231f; --mute:#625e55; --line:#ddd7ca; --pri:#2f5d46; --prifg:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1a18; --fg:#f0ece4; --mute:#aba596; --line:#3a3833; --pri:#9fd0b2; --prifg:#10241a; color-scheme:dark } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:19px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 40px; }
+  .app { color:var(--mute); font-size:17px; margin:0 }
+  h1 { font-size:26px; line-height:1.35; margin:4px 0 22px; word-break:keep-all; overflow-wrap:anywhere }
+  .btn { display:block; width:100%; padding:18px 12px; margin:12px 0; border-radius:14px; border:1.5px solid var(--line); background:transparent; color:var(--fg); font:inherit; font-weight:650; text-align:center; text-decoration:none; cursor:pointer }
+  .btn.pri { background:var(--pri); color:var(--prifg); border-color:var(--pri); font-size:21px; font-weight:750; padding:22px 12px }
+  .btn:focus-visible { outline:3px solid var(--fg); outline-offset:2px }
+  .note { color:var(--mute); font-size:16px; margin:14px 0 0 }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <p class="app" id="appnm"></p>
+  <h1 id="nm"></h1>
+  <div id="ok" hidden>
+    <a class="btn pri" id="go" hidden></a>
+    <button class="btn pri" id="kgo" type="button" hidden>카카오내비로 길안내 시작</button>
+    <p class="note" id="tip"></p>
+    <div id="help" hidden><p class="note" id="helpt"></p><a class="btn" id="store" rel="noopener noreferrer"></a></div>
+    <div id="alt"></div>
+  </div>
+  <p id="bad" class="note" hidden>가게 정보가 올바르지 않아 길안내를 시작할 수 없어요. 엄맛집으로 돌아가 다시 눌러 주세요.</p>
+</main>
+<script>
+// 엄맛집 → 내비 연결 페이지. 주소의 ?app=kakao|tmap|naver &name= &x=(경도) &y=(위도) 만 읽음.
+// 출발지는 넣지 않음(내비 앱이 지금 위치로 잡음). 저장·쿠키·추적·외부 전송 없음.
+// 불러오는 것: app=kakao 일 때만 카카오 공식 SDK(버전 고정·무결성 검사). 키는 카카오 JavaScript 키(공개용, 등록한 도메인에서만 동작).
+(function () {
+  var KEY = "4b59f621861ed52f2da461eddc6d801f";
+  var SDK = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js";
+  var SRI = "sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj";
+  var NAMES = { kakao: "카카오내비", tmap: "티맵", naver: "네이버 지도 내비" };
+  var RO = { kakao: "카카오내비로", tmap: "티맵으로", naver: "네이버 지도 내비로" }, NEUN = { kakao: "카카오내비는", tmap: "티맵은", naver: "네이버 지도 내비는" };   // 받침에 맞춘 조사
+  // 앱 설치 주소(가게·스토어 공식 주소, 11-29 열어서 앱 이름 확인함)
+  var STORE = { android: { kakao: "https://play.google.com/store/apps/details?id=com.locnall.KimGiSa", tmap: "https://play.google.com/store/apps/details?id=com.skt.tmap.ku", naver: "https://play.google.com/store/apps/details?id=com.nhn.android.nmap" },
+                ios: { kakao: "https://apps.apple.com/kr/app/id417698849", tmap: "https://apps.apple.com/kr/app/id431589174", naver: "https://apps.apple.com/kr/app/id311867728" } };
+  var $ = function (id) { return document.getElementById(id) };
+  var p = new URLSearchParams(location.search);
+  var app = p.get("app") || "", name = (p.get("name") || "").trim(), xs = p.get("x") || "", ys = p.get("y") || "";
+  var num = /^\d{2,3}(\.\d{1,15})?$/, x = parseFloat(xs), y = parseFloat(ys);
+  // 값 검사: app 셋 중 하나 · 이름 1~60자 · 경도 124~132 · 위도 33~39 (대한민국 범위)
+  var valid = NAMES.hasOwnProperty(app) && name.length >= 1 && name.length <= 60 && num.test(xs) && num.test(ys) && x >= 124 && x <= 132 && y >= 33 && y <= 39;
+  if (!valid) { $("bad").hidden = false; return }
+  var n = encodeURIComponent(name), ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  var kakaoWeb = "https://map.kakao.com/link/to/" + n + "," + y + "," + x;
+  var naverWeb = "https://map.naver.com/p/directions/-/" + x + "," + y + "," + n + ",,/-/car";
+  $("appnm").textContent = RO[app] + " 길안내";
+  $("nm").textContent = name;
+  $("ok").hidden = false;
+  function alt(href, text) { var a = document.createElement("a"); a.className = "btn"; a.href = href; a.rel = "noopener noreferrer"; a.textContent = text; $("alt").appendChild(a) }
+  var webHref = app === "naver" ? naverWeb : kakaoWeb, webText = app === "naver" ? "네이버 지도 웹 길찾기로 보기" : "카카오맵 웹 길찾기로 보기";
+  if (!android && !ios) {   // 컴퓨터: 내비는 휴대폰 앱 — 웹 길찾기만
+    $("tip").textContent = NEUN[app] + " 휴대폰 앱이라 컴퓨터에서는 열리지 않아요. 웹 길찾기로 볼 수 있어요.";
+    alt(webHref, webText); if (app !== "naver") alt(naverWeb, "네이버 지도 웹 길찾기로 보기"); else alt(kakaoWeb, "카카오맵 웹 길찾기로 보기");
+    return;
+  }
+  alt(webHref, webText);
+  // 앱을 열려고 한 뒤 2.5초가 지나도 이 페이지가 그대로 보이면(앱이 안 열림) → 설치 주소·웹 길찾기 안내
+  var tmr = null;
+  function watch() {
+    clearTimeout(tmr);
+    var left = false, h = function () { if (document.visibilityState === "hidden") left = true }, b = function () { left = true };
+    document.addEventListener("visibilitychange", h); window.addEventListener("pagehide", b); window.addEventListener("blur", b);
+    tmr = setTimeout(function () {
+      document.removeEventListener("visibilitychange", h); window.removeEventListener("pagehide", b); window.removeEventListener("blur", b);
+      if (left || document.visibilityState === "hidden") return;
+      $("helpt").textContent = NAMES[app] + " 앱이 열리지 않았나요? 큰 단추를 한 번 더 눌러 보세요. 앱이 없으면 설치하거나 아래 웹 길찾기를 써 주세요.";
+      $("store").href = STORE[android ? "android" : "ios"][app]; $("store").textContent = (android ? "Play 스토어" : "앱 스토어") + "에서 " + { kakao: "카카오내비", tmap: "티맵", naver: "네이버지도" }[app] + " 앱 설치";
+      $("help").hidden = false;
+    }, 2500);
+  }
+  if (app === "kakao") {
+    $("tip").textContent = "카카오내비 앱이 없으면 설치 화면이 열려요. 설치하지 않으려면 아래 웹 길찾기를 눌러 주세요.";
+    var s = document.createElement("script"); s.src = SDK; s.integrity = SRI; s.crossOrigin = "anonymous";
+    s.onload = function () {
+      var ready = false;
+      try { if (!Kakao.isInitialized()) Kakao.init(KEY); ready = Kakao.isInitialized() && !!Kakao.Navi } catch (e) { ready = false }
+      if (!ready) { $("tip").textContent = "카카오내비 연결을 불러오지 못했어요. 아래 웹 길찾기를 눌러 주세요."; return }
+      function start() { watch(); try { Kakao.Navi.start({ name: name, x: x, y: y, coordType: "wgs84" }) } catch (e) { $("tip").textContent = "카카오내비를 열지 못했어요. 아래 웹 길찾기를 눌러 주세요." } }
+      $("kgo").hidden = false; $("kgo").addEventListener("click", start);
+      start();   // 열리자마자 한 번 시도 — 휴대폰이 막으면 큰 단추를 누름
+    };
+    s.onerror = function () { $("tip").textContent = "카카오내비 연결을 불러오지 못했어요. 아래 웹 길찾기를 눌러 주세요." };
+    document.head.appendChild(s);
+    return;
+  }
+  var url;
+  if (app === "tmap") {   // 티맵: 공식 문서 없음 — 공개된 rGoName/rGoX/rGoY 형식(엄맛집 v8d 와 같음)
+    var q = "?rGoName=" + n + "&rGoX=" + x + "&rGoY=" + y;
+    url = android ? "intent://" + q + "#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=" + encodeURIComponent(kakaoWeb) + ";end" : "tmap://" + q;
+  } else {                 // 네이버: 공식 URL Scheme navigation(dlat·dlng·dname·appname)
+    var nq = "navigation?dlat=" + y + "&dlng=" + x + "&dname=" + n + "&appname=" + encodeURIComponent(location.origin);
+    url = android ? "intent://" + nq + "#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=" + encodeURIComponent(naverWeb) + ";end" : "nmap://" + nq;
+  }
+  $("go").href = url; $("go").textContent = RO[app] + " 길안내 시작"; $("go").hidden = false;
+  $("tip").textContent = "앱이 바로 열리지 않으면 위 단추를 눌러 주세요. " + NAMES[app] + " 앱이 없으면 아래 웹 길찾기를 써 주세요.";
+  $("go").addEventListener("click", watch);
+  watch(); try { location.href = url } catch (e) {}   // 열리자마자 한 번 시도(안드로이드 크롬은 누르지 않은 자동 이동을 막을 수 있음 → 큰 단추)
+})();
+</script>
+</body>
+</html>
