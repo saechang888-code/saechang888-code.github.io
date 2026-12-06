@@ -428,6 +428,7 @@ footer a{{color:var(--gold2);text-decoration:none}}footer .apps{{display:flex;fl
       <li class="work"><a href="anshik/refl1/" style="text-decoration:none;color:inherit"><img src="anshik/refl1/cover_s.jpg" alt="『구름에 몸 가듯』 표지" width="600" height="900" loading="lazy"><h4>자아성찰시 1 『구름에 몸 가듯』</h4><p>시집 · 나를 돌아보며 2011–2012 24편 · 읽기·EPUB·PDF</p></a></li>
       <li class="work"><a href="anshik/refl2/" style="text-decoration:none;color:inherit"><img src="anshik/refl2/cover_s.jpg" alt="『나는 제자다』 표지" width="600" height="900" loading="lazy"><h4>자아성찰시 2 『나는 제자다』</h4><p>시집 · 나를 돌아보며 2012–2014 24편 · 읽기·EPUB·PDF</p></a></li>
       <li class="work"><a href="anshik/gitanjali/" style="text-decoration:none;color:inherit"><img src="anshik/gitanjali/cover_s.jpg" alt="『아침 파도』 표지" width="600" height="900" loading="lazy"><h4>찬양시집 『아침 파도』</h4><p>기탄잘리 · 찬양시 16편과 르누아르 그림 · 읽기·EPUB·PDF</p></a></li>
+      <li class="work"><a href="anshik/pensee/" style="text-decoration:none;color:inherit"><img src="anshik/pensee/cover_s.jpg" alt="『나의 팡세』 표지 — 모네의 양귀비 들판 그림" width="600" height="900" loading="lazy"><h4>팡세 『나의 팡세』</h4><p>안식월에 시작한 생각과 묵상 66편 · 개정 증보판 · 읽기·EPUB</p></a></li>
       <li class="work"><img src="{img('invite.jpg')}" alt="행복나눔축제 초대장: 12월 6일 주일 오전 11시 새암교회 본당, 특별강사 이성미 집사" width="480" height="720"><h4>행복나눔축제 초대장</h4><p>2026 전도집회 · 새암교회 본당</p></li>
     </ul>
   </section>
