@@ -99,6 +99,7 @@ for i, p in enumerate(order):
 <article{' class="poem"' if p['kind'] == '시' else ''}>
 {render_body(p["body"])}
 </article>
+<div class="dj-copy"></div><script src="../assets/copy-menu.js" defer></script>
 <nav class="nav">{prev_a}{next_a}</nav>
 ''' + FOOT
     open(os.path.join(OUT, p['id'] + '.html'), 'w', encoding='utf-8').write(page)

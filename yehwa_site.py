@@ -131,7 +131,7 @@ for i, kw in enumerate(kws):
         toc = ''.join(f'<a href="#y{base + j + 1}">{base + j + 1}. {esc(x["title"])}</a>' for j, x in enumerate(items))
         arts = ''.join(f'<article id="y{base + j + 1}"><h3>{base + j + 1}. {esc(x["title"])}</h3>'
                        + ''.join(f'<p>{esc(l)}</p>' for l in paras(x['body']))
-                       + (f'<p class="src">{src_line(x)}</p>' if src_line(x) else '') + '</article>' for j, x in enumerate(items))
+                       + (f'<p class="src">{src_line(x)}</p>' if src_line(x) else '') + '<div class="dj-copy" data-title="h3"></div></article>' for j, x in enumerate(items))
         pager = '' if npg == 1 else '<nav class="jump" aria-label="쪽">' + ''.join(
             f'<a href="{pname(kw, q)}"' + (' style="border-color:var(--gold);font-weight:700"' if q == p else '') + f'>{(q - 1) * PER + 1}~{min(q * PER, len(allit))}</a>' for q in range(1, npg + 1)) + '</nav>'
         prev_a = f'<a href="{slug(kws[i - 1])}.html">← 【{esc(kws[i - 1])}】</a>' if i else '<span></span>'
@@ -142,7 +142,7 @@ for i, kw in enumerate(kws):
 </header>
 {pager}
 <nav class="toc" aria-label="이 쪽의 예화">{toc}</nav>
-{arts}
+{arts}<script src="../assets/copy-menu.js" defer></script>
 {pager}
 <p class="src">※ 설교 중에 인용한 예화, 독후감에서 뽑은 이야기, 고전과 역사 기록이나 여러 예화집·설교집의 줄거리를 바탕으로 새로 쓴 이야기입니다. 출처가 분명한 예화는 원 출처를 밝혀 사용해 주세요.</p>
 <nav class="nav">{prev_a}{next_a}</nav>

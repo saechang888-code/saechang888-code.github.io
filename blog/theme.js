@@ -206,3 +206,29 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+// 글 화면: 글 아래 '복사하기' 메뉴 (글 복사 · 주소 복사) — 홈페이지 assets/copy-menu.js 를 같이 쓴다. 예전 글에도 붙는다.
+(function () {
+  var p = location.pathname;
+  if (!/\/\d{4}\/\d{2}\/.+\.html$/.test(p)) return;   // 글 화면만 (목록·첫 화면·정적 쪽 제외)
+  // 본문 가운데 글이 아닌 것: 그림 배너, 맨 아래 서명 칸, 분류 링크 줄·꼬리표 줄(링크나 꼬리표만 늘어선 줄)
+  function chrome(c) {
+    for (var x = c.firstElementChild; x; x = x.nextElementSibling) if (/^(P|DIV|H[1-6]|UL|OL|BLOCKQUOTE|TABLE)$/.test(x.tagName)) return false;   // 감싼 칸은 안으로 들어가 본다
+    if (c.tagName === 'IMG' || c.querySelector('img')) return true;
+    var t = c.textContent.trim(); if (/^✍\s*독서주특기/.test(t)) return true;
+    var k = c.children; if (k.length < 2) return false;
+    for (var i = 0; i < k.length; i++) { if (!/^(A|SPAN)$/.test(k[i].tagName)) return false; t = t.replace(k[i].textContent.trim(), ''); }
+    return /^[\s·|\u00a0]*$/.test(t);
+  }
+  function go() {
+    [].forEach.call(document.querySelectorAll('.post-body'), function (b) {
+      if (b.parentNode.querySelector('.dj-copy')) return;
+      var po = b.closest('.post') || document, h = po.querySelector('.post-title');
+      window.djCopyMenu(b, { title: h ? h.textContent.trim() : document.title, skip: chrome });
+    });
+  }
+  function load() {
+    if (window.djCopyMenu) return go();
+    var s = document.createElement('script'); s.src = 'https://saechang888-code.github.io/assets/copy-menu.js'; s.onload = go; document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+})();

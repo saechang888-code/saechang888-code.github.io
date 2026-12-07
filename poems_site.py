@@ -93,7 +93,7 @@ for i, p in enumerate(P):
     nav = ('<nav class="nav">' + (f'<a href="{prv["id"]}.html"><small>← 앞의 시</small>{esc(prv["title"])}</a>' if prv else '<span></span>')
            + (f'<a class="nx" href="{nxt["id"]}.html"><small>다음 시 →</small>{esc(nxt["title"])}</a>' if nxt else '<span></span>') + '</nav>')
     page = HEAD.format(title=f'{esc(p["title"])} · 안식월 시집 · 이재선 목사', desc=esc(f'이재선 목사(새암교회)의 시 「{p["title"]}」 — {first_lines(p)}'), css=PCSS) + \
-        top + f'<article class="poem">{body}</article>{note}<p class="sign">— 이재선 목사 · 새암교회</p>{nav}' + FOOT
+        top + f'<article class="poem">{body}</article><div class="dj-copy" data-join="line"></div><script src="../assets/copy-menu.js" defer></script>{note}<p class="sign">— 이재선 목사 · 새암교회</p>{nav}' + FOOT
     open(os.path.join(OUT, p['id'] + '.html'), 'w', encoding='utf-8').write(page)
 
 # ---------- 시집 목차 ----------
@@ -199,7 +199,7 @@ for i, m in enumerate(M):
     first = re.sub(r'^▸ ', '', m['body'].split('\n')[0])[:110]
     page = HEAD.format(title=f'{esc(m["title"])} · 안식월 묵상 · 이재선 목사', desc=esc(f'이재선 목사(새암교회)의 묵상 「{m["title"]}」 — {first}'), css=MCSS).replace('<a href="index.html">안식월 시집</a>', '<a href="meditations.html">안식월 묵상</a> · <a href="index.html">안식월 시집</a>') + \
         f'<header class="mhead"><div class="meta"><span>나의 팡세 · 안식월 묵상</span><span>{mdate(m)}</span></div><h1>{esc(m["title"])}</h1></header>' + \
-        f'<article class="prose">{paras}</article><p class="sign">— 이재선 목사 · 새암교회</p>{nav}' + FOOT
+        f'<article class="prose">{paras}</article><div class="dj-copy"></div><script src="../assets/copy-menu.js" defer></script><p class="sign">— 이재선 목사 · 새암교회</p>{nav}' + FOOT
     open(os.path.join(OUT, m['id'] + '.html'), 'w', encoding='utf-8').write(page)
 if M:
     items = ''.join(f'<li><a href="{m["id"]}.html"><span class="n">{k}</span><b>{esc(m["title"])}</b><span>{mdate(m)} · {esc(re.sub(r"^▸ ", "", m["body"])[:90])}…</span></a></li>' for k, m in enumerate(M, 1))
