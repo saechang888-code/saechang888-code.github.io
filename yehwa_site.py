@@ -20,6 +20,9 @@ ai = os.path.join(D, 'yehwa_ai.json')
 if os.path.exists(ai):
     n_hand = sum(1 for x in y if x.get('credit'))
     y = y[:n_hand] + json.load(open(ai, encoding='utf-8')) + y[n_hand:]
+# 12-15 주인님: 가톨릭 성직자·성인·신자를 내세운 예화는 빼고 다시 넣지 않는다 (yehwa_catholic.py · yehwa_catholic_removed.json)
+from yehwa_catholic import drop_gone
+y = drop_gone(y)
 # 주제를 sermon-jesus 예화 모음처럼 세밀하게(400여 주제) 다시 나눈다 — 원본 kw는 그대로, 나누는 규칙은 yehwa_topics.py
 from yehwa_topics import classify, ALIAS
 _old_kws = {x.get('kw') for x in y}

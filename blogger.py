@@ -254,6 +254,9 @@ def render_poem(p):
 all_posts = json.load(open(os.path.join(D, 'posts.json'), encoding='utf-8'))
 posts = [p for p in all_posts if p['kind'] != '예화']
 yehwa = json.load(open(os.path.join(D, 'blogger_yehwa.json'), encoding='utf-8'))
+# 12-15 주인님: 가톨릭 성직자·성인·신자를 내세운 예화는 빼고 다시 넣지 않는다 (yehwa_catholic.py)
+import yehwa_catholic
+yehwa = yehwa_catholic.drop_gone(yehwa)
 # 블로거는 홈페이지와 따로, 분야(카테고리)마다 하루 PER_CAT편씩 BSTART부터 차례로 올린다. 교회 소식은 정해진 날짜 그대로.
 BSTART, PER_CAT = datetime.date(2026, 10, 11), 6
 queues = {}
@@ -301,8 +304,23 @@ sp = os.path.join(D, 'blogger_yn_sent.json')
 if os.path.exists(sp):
     sent = json.load(open(sp, encoding='utf-8')); st = {x['title'] for x in sent}
     newy = sent + [x for x in newy if x['title'] not in st]
-for k in range(len(newy) // YN_SIZE):
-    part = newy[k * YN_SIZE:(k + 1) * YN_SIZE]
+newy = yehwa_catholic.drop_gone(newy)
+# 12-15: 이미 올린 묶음(yn-0001~0225)마다 든 예화 제목을 blogger_yn_layout.json 에 고정 — 뺀 예화가 있는 묶음만 9편 이하로 줄고 다른 묶음 차례는 그대로
+bundles = []
+lp = os.path.join(D, 'blogger_yn_layout.json')
+if os.path.exists(lp):
+    lay = json.load(open(lp, encoding='utf-8')); pool = {}
+    for x in newy: pool.setdefault(x['title'], x)
+    used = {t for b in lay for t in b}
+    bundles = [[pool[t] for t in b if t in pool] for b in lay]
+    newy = [x for x in newy if x['title'] not in used]
+# 아직 안 올린 새 예화 가운데 가톨릭 낱말이 있고 검토 목록(yehwa_catholic_reviewed.json)에 없는 것은 올리지 않고 미룬다
+held = [x for x in newy if yehwa_catholic.needs_review(x)]
+if held: print('blogger: 가톨릭 낱말 검토 전이라 미룬 새 예화', len(held), [x['title'] for x in held][:5])
+newy = [x for x in newy if not yehwa_catholic.needs_review(x)]
+bundles += [newy[k * YN_SIZE:(k + 1) * YN_SIZE] for k in range(len(newy) // YN_SIZE)]
+for k, part in enumerate(bundles):
+    if not part: continue
     jobs.append(dict(id=f'yn-{k + 1:04d}', date=YN_START.isoformat(), title=f'[새로 쓴 예화 {k + 1}] ' + ' · '.join(dict.fromkeys(y['kw'] for y in part)),
                      render=lambda k=k, part=part: render_new(k + 1, part), labels=['예화', '새로 쓴 예화']))
 # 이미 올린 낱개 예화는 디자인 다시 입히기(REFRESH_ONLY)용으로만 남긴다
